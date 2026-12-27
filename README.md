@@ -2,13 +2,7 @@
 
 ## About the Project
 
-I am Rafael Vieira Ferreira, an Information Systems student and intern, and I joined the Rinha de Backend 2025 mainly to learn and experiment with new technologies.
-
-The main idea was to build a payment intermediary with a **custom load balancer** written in Go, designed to be extremely lightweight and focused on one thing: ensuring the highest possible *fire-and-forget* approach to reduce average response time.
-
-In this second submission, I decided to use **only one processor**: the **default** one, which charges a lower fee. This simplified the architecture and removed the need for logic to distribute between multiple processors.
-
-On the backend side, I used **reactive programming** and **Java 21 virtual threads** to optimize resource usage, as well as **GraalVM** to generate native binaries. **Redis** was used as both storage and messaging system, along with **Kryo** for serialization and **ShedLock** for scheduled task control.
+In this second Rinha de Backend 2025 submission, I used a Go reverse proxy to distribute payment requests between two Java 21 instances. The proxy waits for the API response. The API handles payments asynchronously and checks the availability of both the default and fallback processors.
 
 ---
 
@@ -31,21 +25,16 @@ On the backend side, I used **reactive programming** and **Java 21 virtual threa
 
 ---
 
-## Running
+## Running locally
 
-The `docker-compose.yml` is set up to start:
+The root Compose file starts Redis, two Java API instances and the Go load balancer on port 9999. It expects a Linux x86-64 native executable at `pagamentos/target/pagamentos` and an external Docker network named `payment-processor`.
 
-* **Redis**
-* **API** (default processor)
-* **Load Balancer**
-
-Just run:
+With the executable in place, run these commands from the repository root to start the external processors first, then the intermediary.
 
 ```bash
+docker compose -f payment-processors/docker-compose.yml up -d
 docker compose up --build
 ```
-
-The service will be available on port **9999**.
 
 ---
 
